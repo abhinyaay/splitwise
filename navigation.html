@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamSupport - Choose Your Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: 
+                radial-gradient(ellipse at top, rgba(13, 13, 13, 0.8) 0%, rgba(13, 13, 13, 1) 70%),
+                linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e6ed;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 0, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(0, 255, 127, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: backgroundFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-10px) rotate(1deg); }
+            66% { transform: translateY(5px) rotate(-1deg); }
+        }
+
+        .navigation-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 4rem;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff7f);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .header h1 i {
+            color: #ff00ff;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+            animation: heartPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            color: #b0c4de;
+            font-weight: 500;
+        }
+
+        .dashboard-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-card {
+            background: 
+                linear-gradient(145deg, 
+                    rgba(15, 15, 23, 0.9) 0%, 
+                    rgba(26, 26, 46, 0.9) 100%);
+            padding: 3rem 2rem;
+            border-radius: 25px;
+            box-shadow: 
+                0 15px 50px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 2px rgba(0, 255, 255, 0.2);
+            border: 2px solid rgba(0, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                #00ffff 25%, 
+                #ff00ff 50%, 
+                #00ff7f 75%, 
+                transparent 100%);
+            animation: cardScanline 3s linear infinite;
+        }
+
+        @keyframes cardScanline {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .dashboard-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(0, 255, 255, 0.1) 50%, 
+                transparent 100%);
+            transition: left 0.6s ease;
+        }
+
+        .dashboard-card:hover::after {
+            left: 100%;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.7),
+                0 0 0 2px rgba(0, 255, 255, 0.4),
+                0 0 40px rgba(0, 255, 255, 0.3);
+            border-color: rgba(0, 255, 255, 0.4);
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff7f);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-description {
+            font-size: 1.1rem;
+            color: #b0c4de;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-features li {
+            padding: 0.5rem 0;
+            color: #8892b0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-features li i {
+            color: #00ffff;
+            width: 20px;
+        }
+
+        .card-button {
+            padding: 1rem 2rem;
+            border: 2px solid #00ffff;
+            border-radius: 12px;
+            background: transparent;
+            color: #00ffff;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .card-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(0, 255, 255, 0.2) 50%, transparent 100%);
+            transition: left 0.5s ease;
+        }
+
+        .card-button:hover::before {
+            left: 100%;
+        }
+
+        .card-button:hover {
+            background: rgba(0, 255, 255, 0.1);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(0, 255, 255, 0.3),
+                0 0 20px rgba(0, 255, 255, 0.2);
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .streamer-card {
+            border-color: rgba(0, 255, 255, 0.2);
+        }
+
+        .streamer-card:hover {
+            border-color: rgba(0, 255, 255, 0.4);
+        }
+
+        .donor-card {
+            border-color: rgba(255, 0, 255, 0.2);
+        }
+
+        .donor-card:hover {
+            border-color: rgba(255, 0, 255, 0.4);
+        }
+
+        .donor-card .card-button {
+            border-color: #ff00ff;
+            color: #ff00ff;
+        }
+
+        .donor-card .card-button:hover {
+            background: rgba(255, 0, 255, 0.1);
+            color: #ffffff;
+            box-shadow: 
+                0 8px 25px rgba(255, 0, 255, 0.3),
+                0 0 20px rgba(255, 0, 255, 0.2);
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+
+        .info-section {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            margin-top: 3rem;
+        }
+
+        .info-section h3 {
+            font-family: 'Orbitron', monospace;
+            color: #00ffff;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .info-section p {
+            color: #b0c4de;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .feature-item i {
+            color: #00ffff;
+            font-size: 1.5rem;
+        }
+
+        .feature-item span {
+            color: #e0e6ed;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .dashboard-options {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .dashboard-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .card-title {
+                font-size: 1.5rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="navigation-container">
+        <div class="header">
+            <h1><i class="fas fa-heart"></i> StreamSupport</h1>
+            <p>Choose your dashboard to get started</p>
+        </div>
+
+        <div class="dashboard-options">
+            <!-- Streamer Dashboard -->
+            <div class="dashboard-card streamer-card" onclick="window.location.href='index.html'">
+                <div class="card-icon">
+                    <i class="fas fa-broadcast-tower"></i>
+                </div>
+                <h2 class="card-title">Streamer Dashboard</h2>
+                <p class="card-description">
+                    Complete platform for streamers to manage donations, customize their profile, and integrate with OBS/Streamlabs.
+                </p>
+                <ul class="card-features">
+                    <li><i class="fas fa-cog"></i> Profile Setup & Customization</li>
+                    <li><i class="fas fa-chart-line"></i> Donation Analytics & Goals</li>
+                    <li><i class="fas fa-tv"></i> OBS/Streamlabs Integration</li>
+                    <li><i class="fas fa-shield-alt"></i> Message Moderation</li>
+                    <li><i class="fas fa-link"></i> Custom Donation Links</li>
+                </ul>
+                <a href="index.html" class="card-button">
+                    <i class="fas fa-arrow-right"></i> Streamer Dashboard
+                </a>
+            </div>
+
+            <!-- Donor Dashboard -->
+            <div class="dashboard-card donor-card" onclick="showDonorOptions()">
+                <div class="card-icon">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <h2 class="card-title">Support a Streamer</h2>
+                <p class="card-description">
+                    Simple and secure donation interface to support your favorite Indian streamers with multiple payment options.
+                </p>
+                <ul class="card-features">
+                    <li><i class="fas fa-credit-card"></i> Multiple Payment Methods</li>
+                    <li><i class="fas fa-mobile-alt"></i> UPI & Digital Wallets</li>
+                    <li><i class="fas fa-message"></i> Send Messages to Streamers</li>
+                    <li><i class="fas fa-lock"></i> Secure Razorpay Integration</li>
+                    <li><i class="fas fa-eye-slash"></i> Anonymous Donations</li>
+                </ul>
+                <button class="card-button" onclick="showDonorOptions()">
+                    <i class="fas fa-heart"></i> Make a Donation
+                </button>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3><i class="fas fa-star"></i> Why Choose StreamSupport?</h3>
+            <p>
+                StreamSupport is designed specifically for the Indian streaming community, offering seamless integration 
+                with popular Indian payment methods and providing both streamers and viewers with an intuitive experience.
+            </p>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <i class="fas fa-flag"></i>
+                    <span>Made for Indian Creators</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-rupee-sign"></i>
+                    <span>INR Native Support</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-bolt"></i>
+                    <span>Real-time Notifications</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-code"></i>
+                    <span>Easy OBS Integration</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-shield-check"></i>
+                    <span>Secure & Reliable</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile"></i>
+                    <span>Mobile Optimized</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donor Options Modal -->
+    <div id="donor-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; backdrop-filter: blur(10px);">
+        <div style="display: flex; align-items: center; justify-content: center; height: 100%; padding: 2rem;">
+            <div style="background: linear-gradient(145deg, rgba(15, 15, 23, 0.95), rgba(26, 26, 46, 0.95)); border-radius: 20px; padding: 3rem; max-width: 500px; width: 100%; border: 2px solid rgba(255, 0, 255, 0.2); position: relative;">
+                <button onclick="hideDonorOptions()" style="position: absolute; top: 1rem; right: 1rem; background: none; border: 2px solid rgba(255, 0, 255, 0.3); color: #ff00ff; padding: 0.5rem; border-radius: 8px; cursor: pointer; font-size: 1.2rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <h3 style="font-family: 'Orbitron', monospace; color: #ff00ff; text-align: center; margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 2px;">Choose an Option</h3>
+                
+                <div style="display: grid; gap: 1.5rem;">
+                    <div style="text-align: center;">
+                        <h4 style="color: #ffffff; margin-bottom: 1rem;">Have a Streamer Link?</h4>
+                        <input type="text" id="streamer-link" placeholder="Paste streamer donation link here..." style="width: 100%; padding: 1rem; border: 2px solid rgba(255, 0, 255, 0.3); border-radius: 12px; background: rgba(0,0,0,0.3); color: #e0e6ed; font-family: 'Rajdhani', sans-serif; margin-bottom: 1rem;">
+                        <button onclick="goToStreamer()" style="width: 100%; padding: 1rem; border: 2px solid #ff00ff; border-radius: 12px; background: transparent; color: #ff00ff; font-family: 'Orbitron', monospace; font-weight: 600; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease;">
+                            <i class="fas fa-external-link-alt"></i> Go to Streamer
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; padding-top: 1rem; border-top: 1px solid rgba(255, 0, 255, 0.2);">
+                        <h4 style="color: #ffffff; margin-bottom: 1rem;">Try Demo</h4>
+                        <button onclick="window.location.href='donate.html?streamer=demo&demo=true'" style="width: 100%; padding: 1rem; border: 2px solid #00ffff; border-radius: 12px; background: rgba(0, 255, 255, 0.1); color: #00ffff; font-family: 'Orbitron', monospace; font-weight: 600; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease;">
+                            <i class="fas fa-play"></i> Try Demo Donation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDonorOptions() {
+            document.getElementById('donor-modal').style.display = 'block';
+        }
+
+        function hideDonorOptions() {
+            document.getElementById('donor-modal').style.display = 'none';
+        }
+
+        function goToStreamer() {
+            const link = document.getElementById('streamer-link').value.trim();
+            if (!link) {
+                alert('Please enter a streamer donation link');
+                return;
+            }
+            
+            // Extract streamer ID from various URL formats
+            let streamerId = '';
+            
+            if (link.includes('streamer=')) {
+                streamerId = link.split('streamer=')[1].split('&')[0];
+            } else if (link.includes('?s=')) {
+                streamerId = link.split('?s=')[1].split('&')[0];
+            } else if (link.includes('/donate/')) {
+                streamerId = link.split('/donate/')[1].split('?')[0];
+            } else {
+                // Assume the entire input is a streamer ID
+                streamerId = link.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+            }
+            
+            if (streamerId) {
+                window.location.href = `donate.html?streamer=${streamerId}`;
+            } else {
+                alert('Invalid donation link. Please check the URL and try again.');
+            }
+        }
+
+        // Handle Enter key in streamer link input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('streamer-link').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    goToStreamer();
+                }
+            });
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('donor-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideDonorOptions();
+            }
+        });
+
+        // Add hover effects to buttons
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+                this.style.boxShadow = '0 8px 25px rgba(255, 0, 255, 0.3)';
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamSupport - Donation Widget</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Rajdhani', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            margin: 0;
+            padding: 10px;
+            color: white;
+        }
+
+        .widget-container {
+            background: 
+                linear-gradient(145deg, 
+                    rgba(15, 15, 23, 0.95) 0%, 
+                    rgba(26, 26, 46, 0.95) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 15px 50px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 2px rgba(0, 255, 255, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            max-width: 420px;
+            min-height: 350px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .widget-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                #00ffff 25%, 
+                #ff00ff 50%, 
+                #00ff7f 75%, 
+                transparent 100%);
+            animation: widgetScanline 3s linear infinite;
+        }
+
+        @keyframes widgetScanline {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .widget-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .widget-title {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .widget-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin: 5px 0 0 0;
+        }
+
+        .recent-donations {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .donation-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.5s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .donation-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .donation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .donor-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1rem;
+        }
+
+        .donation-amount {
+            color: #4CAF50;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .donation-message {
+            font-style: italic;
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .donation-time {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .goal-progress {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .goal-text {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #4CAF50);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            min-width: 2px;
+        }
+
+        .progress-amount {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .new-donation {
+            animation: pulse 1s ease-in-out 3;
+            border-left-color: #FFD700;
+        }
+
+        /* Scrollbar Styling */
+        .recent-donations::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .recent-donations::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .recent-donations::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.6);
+            border-radius: 3px;
+        }
+
+        .recent-donations::-webkit-scrollbar-thumb:hover {
+            background: rgba(102, 126, 234, 0.8);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 400px) {
+            .widget-container {
+                margin: 5px;
+                padding: 15px;
+            }
+            
+            .donation-item {
+                padding: 12px;
+            }
+            
+            .donation-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="widget-container">
+        <div class="widget-header">
+            <h2 class="widget-title">
+                <i class="fas fa-heart"></i> Recent Donations
+            </h2>
+            <p class="widget-subtitle">Thank you for your support!</p>
+        </div>
+
+        <div class="recent-donations" id="donations-feed">
+            <div class="empty-state">
+                <i class="fas fa-heart"></i>
+                <p>No donations yet.<br>Be the first to support!</p>
+            </div>
+        </div>
+
+        <div class="goal-progress" id="goal-section" style="display: none;">
+            <div class="goal-text">Monthly Goal Progress</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-amount" id="progress-text">₹0 / ₹0</div>
+        </div>
+    </div>
+
+    <script>
+        class DonationWidget {
+            constructor() {
+                this.streamerId = this.getStreamerIdFromUrl();
+                this.donations = [];
+                this.lastUpdate = 0;
+                this.init();
+            }
+
+            getStreamerIdFromUrl() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('streamer') || urlParams.get('widget') || 'demo';
+            }
+
+            init() {
+                this.loadDonations();
+                this.setupRealtimeUpdates();
+                this.updateWidget();
+            }
+
+            loadDonations() {
+                // In a real implementation, this would fetch from an API
+                // For demo purposes, we'll use localStorage
+                try {
+                    const allDonations = JSON.parse(localStorage.getItem('streamsupport-donations')) || [];
+                    this.donations = allDonations
+                        .filter(d => d.streamerId === this.streamerId && d.status === 'completed' && d.approved)
+                        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                        .slice(0, 10); // Show last 10 donations
+                } catch (error) {
+                    console.error('Error loading donations:', error);
+                    this.donations = [];
+                }
+            }
+
+            updateWidget() {
+                const feed = document.getElementById('donations-feed');
+                
+                if (this.donations.length === 0) {
+                    feed.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-heart"></i>
+                            <p>No donations yet.<br>Be the first to support!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                feed.innerHTML = this.donations.map(donation => {
+                    const timeAgo = this.getTimeAgo(new Date(donation.timestamp));
+                    const isNew = Date.now() - new Date(donation.timestamp).getTime() < 30000; // 30 seconds
+                    
+                    return `
+                        <div class="donation-item ${isNew ? 'new-donation' : ''}">
+                            <div class="donation-header">
+                                <span class="donor-name">${this.escapeHtml(donation.donorName)}</span>
+                                <span class="donation-amount">₹${donation.amount}</span>
+                            </div>
+                            ${donation.message ? `
+                                <div class="donation-message">
+                                    "${this.escapeHtml(donation.message)}"
+                                </div>
+                            ` : ''}
+                            <div class="donation-time">${timeAgo}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                this.updateGoalProgress();
+            }
+
+            updateGoalProgress() {
+                try {
+                    const streamers = JSON.parse(localStorage.getItem('streamsupport-streamers')) || {};
+                    const streamer = streamers[this.streamerId];
+                    
+                    if (streamer && streamer.donationGoal > 0) {
+                        const thisMonth = new Date();
+                        const monthlyDonations = this.donations
+                            .filter(d => {
+                                const donationDate = new Date(d.timestamp);
+                                return donationDate.getMonth() === thisMonth.getMonth() && 
+                                       donationDate.getFullYear() === thisMonth.getFullYear();
+                            })
+                            .reduce((sum, d) => sum + d.amount, 0);
+
+                        const progress = Math.min((monthlyDonations / streamer.donationGoal) * 100, 100);
+                        
+                        document.getElementById('goal-section').style.display = 'block';
+                        document.getElementById('progress-fill').style.width = `${progress}%`;
+                        document.getElementById('progress-text').textContent = 
+                            `₹${monthlyDonations.toFixed(0)} / ₹${streamer.donationGoal}`;
+                    }
+                } catch (error) {
+                    console.error('Error updating goal progress:', error);
+                }
+            }
+
+            setupRealtimeUpdates() {
+                // Poll for updates every 5 seconds
+                setInterval(() => {
+                    this.loadDonations();
+                    this.updateWidget();
+                }, 5000);
+
+                // Also listen for storage events (if multiple tabs)
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'streamsupport-donations') {
+                        this.loadDonations();
+                        this.updateWidget();
+                    }
+                });
+            }
+
+            getTimeAgo(date) {
+                const now = new Date();
+                const diff = now - date;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                
+                if (minutes < 1) return 'Just now';
+                if (minutes < 60) return `${minutes}m ago`;
+                if (hours < 24) return `${hours}h ago`;
+                return date.toLocaleDateString();
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize widget when page loads
+        window.addEventListener('load', () => {
+            new DonationWidget();
+        });
+
+        // Handle demo mode
+        if (window.location.search.includes('demo=true')) {
+            // Add some demo donations for testing
+            setTimeout(() => {
+                const demoDonations = [
+                    {
+                        streamerId: 'demo',
+                        donorName: 'Gaming Fan',
+                        amount: 100,
+                        message: 'Great stream! Keep it up! 🎮',
+                        timestamp: new Date(Date.now() - 120000).toISOString(),
+                        status: 'completed',
+                        approved: true
+                    },
+                    {
+                        streamerId: 'demo',
+                        donorName: 'Anonymous',
+                        amount: 250,
+                        message: 'Thanks for the entertainment!',
+                        timestamp: new Date(Date.now() - 300000).toISOString(),
+                        status: 'completed',
+                        approved: true
+                    },
+                    {
+                        streamerId: 'demo',
+                        donorName: 'StreamLover',
+                        amount: 50,
+                        message: '',
+                        timestamp: new Date(Date.now() - 600000).toISOString(),
+                        status: 'completed',
+                        approved: true
+                    }
+                ];
+                
+                localStorage.setItem('streamsupport-donations', JSON.stringify(demoDonations));
+                location.reload();
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

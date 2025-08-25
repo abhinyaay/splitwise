@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamSupport - Indian Donation Platform for Streamers</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-heart"></i> StreamSupport</h1>
+                <p>Support your favorite Indian streamers with donations</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-btn active" data-tab="dashboard">
+                <i class="fas fa-home"></i> Dashboard
+            </button>
+            <button class="nav-btn" data-tab="streamer-setup">
+                <i class="fas fa-cog"></i> Profile Setup
+            </button>
+            <button class="nav-btn" data-tab="overlay">
+                <i class="fas fa-tv"></i> OBS Integration
+            </button>
+            <button class="nav-btn" data-tab="donations">
+                <i class="fas fa-list"></i> Donations
+            </button>
+            <button class="nav-btn" data-tab="help">
+                <i class="fas fa-question-circle"></i> Help
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="welcome-section">
+                    <h2>Welcome to StreamSupport!</h2>
+                    <p>The ultimate donation platform for Indian streamers</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-heart"></i>
+                        <h3>Total Donations</h3>
+                        <p class="stat-value" id="total-donations">₹0.00</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users text-blue"></i>
+                        <h3>Total Supporters</h3>
+                        <p class="stat-value text-blue" id="total-supporters">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-calendar text-green"></i>
+                        <h3>This Month</h3>
+                        <p class="stat-value text-green" id="monthly-donations">₹0.00</p>
+                    </div>
+                </div>
+
+                <div class="recent-donations">
+                    <h3>Recent Donations</h3>
+                    <div id="recent-donations-list" class="donation-list">
+                        <div class="empty-state">
+                            <i class="fas fa-heart"></i>
+                            <p>No donations yet. Share your donation link to get started!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="app.showTab('streamer-setup')">
+                            <i class="fas fa-cog"></i> Setup Profile
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.showTab('overlay')">
+                            <i class="fas fa-tv"></i> Get OBS Overlay
+                        </button>
+                        <button class="btn btn-success" onclick="app.copyDonationLink()">
+                            <i class="fas fa-link"></i> Copy Donation Link
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.open('navigation.html', '_blank')">
+                            <i class="fas fa-external-link-alt"></i> Donor Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Tab -->
+            <div id="help" class="tab-content">
+                <div class="help-container">
+                    <h2>Streamer Help & Support</h2>
+                    
+                    <div class="help-sections">
+                        <div class="help-section">
+                            <h3><i class="fas fa-rocket"></i> Getting Started</h3>
+                            <div class="help-content">
+                                <p>Follow these steps to set up your donation platform:</p>
+                                <ol>
+                                    <li>Go to <strong>Profile Setup</strong> and create your streamer profile</li>
+                                    <li>Customize your avatar, bio, and donation settings</li>
+                                    <li>Copy your donation link from the dashboard</li>
+                                    <li>Set up OBS integration using the provided URLs</li>
+                                    <li>Share your donation link with your audience</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="help-section">
+                            <h3><i class="fas fa-tv"></i> OBS Setup Guide</h3>
+                            <div class="help-content">
+                                <p>Integrate donation widgets with your stream:</p>
+                                <ol>
+                                    <li>Open OBS Studio or Streamlabs OBS</li>
+                                    <li>Add a new <strong>Browser Source</strong></li>
+                                    <li>Copy the widget URL from <strong>OBS Integration</strong> tab</li>
+                                    <li>Set dimensions: <strong>Width: 400px, Height: 600px</strong></li>
+                                    <li>Position the widget on your stream layout</li>
+                                </ol>
+                                <div class="tip">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <strong>Tip:</strong> Test your overlay with demo donations to ensure proper positioning.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="help-section">
+                            <h3><i class="fas fa-rupee-sign"></i> Payment Information</h3>
+                            <div class="help-content">
+                                <p>Secure payments powered by Razorpay:</p>
+                                <ul>
+                                    <li><strong>UPI:</strong> Google Pay, PhonePe, Paytm, and more</li>
+                                    <li><strong>Cards:</strong> All major credit and debit cards</li>
+                                    <li><strong>Net Banking:</strong> All Indian banks supported</li>
+                                    <li><strong>Wallets:</strong> Paytm, Mobikwik, and other digital wallets</li>
+                                </ul>
+                                <div class="warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>Important:</strong> Set up your Razorpay account and replace the demo API key with your live key.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="help-section">
+                            <h3><i class="fas fa-question-circle"></i> Frequently Asked Questions</h3>
+                            <div class="help-content">
+                                <div class="faq-item">
+                                    <strong>Q: How do I change my minimum donation amount?</strong>
+                                    <p>A: Go to Profile Setup and adjust the "Minimum Donation" field.</p>
+                                </div>
+                                <div class="faq-item">
+                                    <strong>Q: Can I moderate donation messages?</strong>
+                                    <p>A: Yes, enable "Moderate messages before display" in your profile settings.</p>
+                                </div>
+                                <div class="faq-item">
+                                    <strong>Q: How do I customize my donation page?</strong>
+                                    <p>A: Your profile settings automatically customize your donation page with your avatar, bio, and goals.</p>
+                                </div>
+                                <div class="faq-item">
+                                    <strong>Q: Is my data secure?</strong>
+                                    <p>A: Yes, all data is stored locally in your browser, and payments are processed securely by Razorpay.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="help-section">
+                            <h3><i class="fas fa-life-ring"></i> Need More Help?</h3>
+                            <div class="help-content">
+                                <p>Get additional support:</p>
+                                <div class="support-options">
+                                    <a href="mailto:support@streamsupport.in" class="support-link">
+                                        <i class="fas fa-envelope"></i>
+                                        <span>Email Support</span>
+                                    </a>
+                                    <a href="navigation.html" target="_blank" class="support-link">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        <span>Donation Demo</span>
+                                    </a>
+                                    <a href="https://github.com/streamsupport/docs" target="_blank" class="support-link">
+                                        <i class="fas fa-book"></i>
+                                        <span>Documentation</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Streamer Setup Tab -->
+            <div id="streamer-setup" class="tab-content">
+                <div class="form-container">
+                    <h2>Streamer Profile Setup</h2>
+                    <form id="streamer-form">
+                        <div class="form-group">
+                            <label for="streamer-display-name">Display Name</label>
+                            <input type="text" id="streamer-display-name" placeholder="Your streaming name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="streamer-description">Bio/Description</label>
+                            <textarea id="streamer-description" placeholder="Tell your audience about yourself..." maxlength="500"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="streamer-avatar-url">Avatar URL</label>
+                            <input type="url" id="streamer-avatar-url" placeholder="https://example.com/avatar.jpg">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="min-donation">Minimum Donation (₹)</label>
+                            <input type="number" id="min-donation" min="1" value="10" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="donation-goal">Monthly Goal (₹)</label>
+                            <input type="number" id="donation-goal" min="0" placeholder="Optional monthly goal">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="show-messages"> Show donation messages on stream
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="moderate-messages"> Moderate messages before display
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Profile
+                        </button>
+                    </form>
+
+                    <div class="profile-preview" id="profile-preview" style="display: none;">
+                        <h3>Profile Preview</h3>
+                        <div class="preview-card">
+                            <img src="" alt="Avatar" id="preview-avatar" class="preview-avatar">
+                            <div class="preview-info">
+                                <h4 id="preview-name">Your Name</h4>
+                                <p id="preview-bio">Your bio will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OBS Overlay Tab -->
+            <div id="overlay" class="tab-content">
+                <div class="overlay-container">
+                    <h2>OBS/Streamlabs Integration</h2>
+                    
+                    <div class="overlay-section">
+                        <h3>Donation Widget URL</h3>
+                        <p>Add this URL as a Browser Source in OBS or Streamlabs:</p>
+                        <div class="url-box">
+                            <input type="text" id="widget-url" readonly value="" placeholder="Setup your profile first">
+                            <button class="btn btn-secondary" onclick="app.copyWidgetUrl()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overlay-section">
+                        <h3>Recent Donations Alert</h3>
+                        <p>URL for showing recent donation alerts:</p>
+                        <div class="url-box">
+                            <input type="text" id="alert-url" readonly value="" placeholder="Setup your profile first">
+                            <button class="btn btn-secondary" onclick="app.copyAlertUrl()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overlay-instructions">
+                        <h3>Setup Instructions</h3>
+                        <ol>
+                            <li>Open OBS Studio or Streamlabs OBS</li>
+                            <li>Add a new "Browser Source"</li>
+                            <li>Paste the widget URL above</li>
+                            <li>Set dimensions: Width: 400px, Height: 600px</li>
+                            <li>Position the widget on your stream layout</li>
+                        </ol>
+                    </div>
+
+                    <div class="overlay-preview">
+                        <h3>Live Preview</h3>
+                        <div class="widget-preview" id="widget-preview">
+                            <div class="donation-widget">
+                                <h4>Recent Donations</h4>
+                                <div class="donation-item">
+                                    <span class="donor">Anonymous</span>
+                                    <span class="amount">₹100</span>
+                                    <div class="message">Thanks for the great stream!</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donations Management Tab -->
+            <div id="donations" class="tab-content">
+                <div class="donations-container">
+                    <div class="section-header">
+                        <h2>Donation Management</h2>
+                        <div class="filter-options">
+                            <select id="donations-filter">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="donations-stats">
+                        <div class="stat-row">
+                            <div class="stat-item">
+                                <span class="stat-label">Total Amount:</span>
+                                <span class="stat-value" id="filtered-total">₹0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Count:</span>
+                                <span class="stat-value" id="filtered-count">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Average:</span>
+                                <span class="stat-value" id="filtered-average">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="donations-list" class="donations-list">
+                        <div class="empty-state">
+                            <i class="fas fa-heart"></i>
+                            <p>No donations yet. Share your donation link to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Donation Success -->
+    <div id="donation-success-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Donation Successful! 🎉</h3>
+                <button class="modal-close" id="close-success-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="success-content">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <p>Thank you for supporting the streamer!</p>
+                <div class="donation-details" id="success-details">
+                    <!-- Donation details will be filled here -->
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-primary" id="close-success">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Message Moderation -->
+    <div id="message-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Moderate Donation Message</h3>
+                <button class="modal-close" id="close-message-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="message-content">
+                <div class="donation-info" id="moderation-info">
+                    <!-- Donation info will be filled here -->
+                </div>
+                <div class="message-text" id="moderation-message">
+                    <!-- Message will be shown here -->
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" id="reject-message">Reject</button>
+                    <button type="button" class="btn btn-success" id="approve-message">Approve</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

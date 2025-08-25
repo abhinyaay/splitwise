@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamSupport - Donation Alert</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            color: white;
+        }
+
+        .alert-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+
+        .donation-alert {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            min-width: 400px;
+            max-width: 600px;
+            opacity: 0;
+            transform: translateY(-50px) scale(0.8);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .donation-alert.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .alert-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: heartBeat 1.5s ease-in-out infinite;
+        }
+
+        .alert-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .donation-amount {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #FFD700;
+            margin: 15px 0;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .donor-name {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #E8F4FD;
+        }
+
+        .donation-message {
+            font-style: italic;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border-left: 4px solid #FFD700;
+            font-size: 1.1rem;
+            line-height: 1.4;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .thank-you {
+            font-size: 1.2rem;
+            margin-top: 20px;
+            opacity: 0.9;
+        }
+
+        /* Animations */
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.5); }
+            to { text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.8); }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideOutUp {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .slide-in {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .slide-out {
+            animation: slideOutUp 0.6s ease-in;
+        }
+
+        /* Sound wave animation */
+        .sound-wave {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 30px;
+            margin: 15px 0;
+        }
+
+        .sound-bar {
+            width: 4px;
+            background: #FFD700;
+            margin: 0 2px;
+            border-radius: 2px;
+            animation: soundWave 1.5s ease-in-out infinite;
+        }
+
+        .sound-bar:nth-child(1) { animation-delay: 0s; height: 10px; }
+        .sound-bar:nth-child(2) { animation-delay: 0.1s; height: 20px; }
+        .sound-bar:nth-child(3) { animation-delay: 0.2s; height: 15px; }
+        .sound-bar:nth-child(4) { animation-delay: 0.3s; height: 25px; }
+        .sound-bar:nth-child(5) { animation-delay: 0.4s; height: 12px; }
+
+        @keyframes soundWave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(2); }
+        }
+
+        /* Particle effects */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: #FFD700;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) rotate(360deg);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .donation-alert {
+                min-width: 300px;
+                padding: 20px 25px;
+                margin: 20px;
+            }
+            
+            .alert-title {
+                font-size: 1.5rem;
+            }
+            
+            .donation-amount {
+                font-size: 2.5rem;
+            }
+            
+            .donor-name {
+                font-size: 1.2rem;
+            }
+            
+            .donation-message {
+                font-size: 1rem;
+            }
+        }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="alert-container">
+        <div class="donation-alert" id="donation-alert">
+            <div class="particles" id="particles"></div>
+            
+            <div class="alert-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            
+            <div class="alert-title">New Donation!</div>
+            
+            <div class="donation-amount" id="alert-amount">₹0</div>
+            
+            <div class="donor-name" id="alert-donor">Anonymous</div>
+            
+            <div class="sound-wave">
+                <div class="sound-bar"></div>
+                <div class="sound-bar"></div>
+                <div class="sound-bar"></div>
+                <div class="sound-bar"></div>
+                <div class="sound-bar"></div>
+            </div>
+            
+            <div class="donation-message" id="alert-message" style="display: none;"></div>
+            
+            <div class="thank-you">Thank you for your support! 💖</div>
+        </div>
+    </div>
+
+    <script>
+        class DonationAlert {
+            constructor() {
+                this.streamerId = this.getStreamerIdFromUrl();
+                this.lastDonationId = localStorage.getItem(`alert-last-${this.streamerId}`) || '';
+                this.alertElement = document.getElementById('donation-alert');
+                this.isShowing = false;
+                this.queue = [];
+                this.init();
+            }
+
+            getStreamerIdFromUrl() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('streamer') || urlParams.get('alert') || 'demo';
+            }
+
+            init() {
+                this.checkForNewDonations();
+                this.setupRealtimeUpdates();
+                this.createParticles();
+                
+                // Test alert on demo mode
+                if (window.location.search.includes('test=true')) {
+                    setTimeout(() => {
+                        this.showAlert({
+                            donorName: 'Test Donor',
+                            amount: 500,
+                            message: 'This is a test donation alert! 🎉'
+                        });
+                    }, 2000);
+                }
+            }
+
+            checkForNewDonations() {
+                try {
+                    const allDonations = JSON.parse(localStorage.getItem('streamsupport-donations')) || [];
+                    const newDonations = allDonations
+                        .filter(d => 
+                            d.streamerId === this.streamerId && 
+                            d.status === 'completed' && 
+                            d.approved &&
+                            d.id > this.lastDonationId
+                        )
+                        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+                    newDonations.forEach(donation => {
+                        this.queue.push(donation);
+                    });
+
+                    if (newDonations.length > 0) {
+                        this.lastDonationId = newDonations[newDonations.length - 1].id;
+                        localStorage.setItem(`alert-last-${this.streamerId}`, this.lastDonationId);
+                    }
+
+                    this.processQueue();
+                } catch (error) {
+                    console.error('Error checking donations:', error);
+                }
+            }
+
+            processQueue() {
+                if (this.queue.length > 0 && !this.isShowing) {
+                    const donation = this.queue.shift();
+                    this.showAlert(donation);
+                }
+            }
+
+            showAlert(donation) {
+                if (this.isShowing) return;
+                
+                this.isShowing = true;
+                
+                // Update alert content
+                document.getElementById('alert-amount').textContent = `₹${donation.amount}`;
+                document.getElementById('alert-donor').textContent = donation.donorName;
+                
+                const messageElement = document.getElementById('alert-message');
+                if (donation.message && donation.message.trim()) {
+                    messageElement.textContent = `"${donation.message}"`;
+                    messageElement.style.display = 'block';
+                } else {
+                    messageElement.style.display = 'none';
+                }
+
+                // Show alert
+                this.alertElement.classList.add('show', 'slide-in');
+                
+                // Play sound effect (if available)
+                this.playNotificationSound();
+                
+                // Animate particles
+                this.animateParticles();
+
+                // Hide after 5 seconds
+                setTimeout(() => {
+                    this.hideAlert();
+                }, 5000);
+            }
+
+            hideAlert() {
+                this.alertElement.classList.remove('slide-in');
+                this.alertElement.classList.add('slide-out');
+                
+                setTimeout(() => {
+                    this.alertElement.classList.remove('show', 'slide-out');
+                    this.isShowing = false;
+                    
+                    // Process next item in queue
+                    setTimeout(() => this.processQueue(), 1000);
+                }, 600);
+            }
+
+            createParticles() {
+                const particlesContainer = document.getElementById('particles');
+                
+                for (let i = 0; i < 20; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.width = Math.random() * 8 + 4 + 'px';
+                    particle.style.height = particle.style.width;
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 3 + 's';
+                    particle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    particlesContainer.appendChild(particle);
+                }
+            }
+
+            animateParticles() {
+                const particles = document.querySelectorAll('.particle');
+                particles.forEach(particle => {
+                    particle.style.animation = 'none';
+                    particle.offsetHeight; // Trigger reflow
+                    particle.style.animation = null;
+                });
+            }
+
+            playNotificationSound() {
+                // Create and play a simple notification sound
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(400, audioContext.currentTime + 0.2);
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } catch (error) {
+                    console.log('Audio not supported or blocked');
+                }
+            }
+
+            setupRealtimeUpdates() {
+                // Check for new donations every 3 seconds
+                setInterval(() => {
+                    this.checkForNewDonations();
+                }, 3000);
+
+                // Listen for storage events
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'streamsupport-donations') {
+                        setTimeout(() => this.checkForNewDonations(), 500);
+                    }
+                });
+            }
+        }
+
+        // Initialize alert system when page loads
+        window.addEventListener('load', () => {
+            new DonationAlert();
+        });
+    </script>
+</body>
+</html>
