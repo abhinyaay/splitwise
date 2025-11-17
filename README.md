@@ -2,6 +2,47 @@
 
 A comprehensive donation platform specifically designed for Indian streamers, featuring multiple payment options, OBS/Streamlabs integration, and real-time message display. Built with vanilla HTML, CSS, and JavaScript for maximum compatibility and easy deployment.
 
+## 🔎 Overview
+
+StreamSupport is a front-end only donation suite that lets streamers share a branded donation page, receive payments via Razorpay, and surface donor shout-outs inside OBS/Streamlabs overlays in real time. Because everything runs client-side, you can host it on any static site provider without worrying about backend infrastructure.
+
+## 🙋 About This Project
+
+- Purpose-built for creators who need an India-friendly alternative to international tipping tools
+- Includes dashboards, widgets, and alerts so fans, streamers, and moderators stay in sync
+- Ships as a zero-build, zero-dependency static bundle that you can customize or white-label
+
+## 🧰 Tech Stack
+
+- HTML5 for structure (`index.html`, `widget.html`, `alert.html`, `portfolio.html`)
+- CSS3 for theming and responsiveness (`styles.css`, `donor-styles.css`, `portfolio-styles.css`)
+- Vanilla JavaScript for state management, Razorpay checkout, localStorage persistence, and widget animation (`script.js`, `donor-script.js`, `portfolio-script.js`)
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Git
+- Any static file server or modern browser
+- Razorpay account (test/live) for production-ready payments
+
+### Local Setup
+
+1. Clone the repository  
+   ```bash
+   git clone https://github.com/abhinyaay/splitwise.git
+   cd splitwise
+   ```
+2. Serve the site (optional but recommended for Razorpay callbacks)  
+   ```bash
+   python3 -m http.server 3000
+   ```
+3. Visit `http://localhost:3000` to explore the dashboard, donation form, and widgets.
+
+### How to Use
+
+#### For Streamers
+
 ## 🌟 Features
 
 ### 💰 Payment Integration
@@ -29,9 +70,7 @@ A comprehensive donation platform specifically designed for Indian streamers, fe
 - **Message Display**: Show/hide donation messages with moderation
 - **Minimum Amounts**: Set custom minimum donation thresholds
 
-## 🚀 Quick Start
-
-### For Streamers
+#### For Streamers
 
 1. **Setup Your Profile**
    - Go to "Streamer Setup" tab
@@ -50,7 +89,7 @@ A comprehensive donation platform specifically designed for Indian streamers, fe
    - Add as "Browser Source" in OBS (400x600px recommended)
    - Position the widget on your stream layout
 
-### For Viewers
+#### For Viewers
 
 1. **Make a Donation**
    - Visit the streamer's donation link
@@ -147,13 +186,13 @@ streamsupport/
 └── README.md           # This documentation
 ```
 
-## 🌐 Deployment Options
+## 🌐 Publish to a Live Site
 
 ### Option 1: GitHub Pages (Free)
-1. Create a new GitHub repository
-2. Upload all files to the repository
-3. Enable GitHub Pages in settings
-4. Your platform will be live at `https://username.github.io/repo-name`
+1. Commit and push your changes to `https://github.com/abhinyaay/splitwise.git`
+2. In GitHub, go to **Settings → Pages**
+3. Under **Build and deployment**, pick `main` and `/ (root)` then save
+4. Your platform will be live at `https://<username>.github.io/splitwise/`
 
 ### Option 2: Netlify (Free)
 1. Create account at [netlify.com](https://netlify.com)
